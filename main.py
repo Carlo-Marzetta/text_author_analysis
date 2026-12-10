@@ -1,8 +1,9 @@
-from UI.UI import UI
+from UI.user_interface import UserInterface
 
 
 def main():
-    user_interface = UI()
+    user_interface = UserInterface()
+    user_interface.createWindow()
 
 
 main()

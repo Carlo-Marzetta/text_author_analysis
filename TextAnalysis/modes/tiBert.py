@@ -1,6 +1,7 @@
 
 from transformers import AutoTokenizer, AutoModel
 import torch
+from pathlib import Path
 
 
 class BERTAnalyzer:
@@ -9,9 +10,21 @@ class BERTAnalyzer:
     model_path = None
 
 
-    def __init__(self, model_path: str = "../../TiBERT/"):
-        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
-        self.model = AutoModel.from_pretrained(model_path)
+    def __init__(self, model_path: str | Path | None = None):
+        if model_path is None:
+            model_path = Path(__file__).resolve().parent / "TiBERT"
+        else:
+            model_path = Path(model_path).expanduser().resolve()
+
+        self.model_path = str(model_path)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            self.model_path,
+            local_files_only=True,
+        )
+        self.model = AutoModel.from_pretrained(
+            self.model_path,
+            local_files_only=True,
+        )
 
 
     def getAnalysis(self, text: str):
@@ -29,7 +42,7 @@ class BERTAnalyzer:
         
     def getDictionaryKeys(self):
         state_dict = torch.load(
-            self.model_path + 'pytorch_model.bin', 
+            Path(self.model_path) / "pytorch_model.bin",
             map_location=torch.device('cpu')
         )
         return state_dict.keys()

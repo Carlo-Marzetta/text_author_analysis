@@ -1,16 +1,18 @@
 from UI.window import Window
 
 
-class UI:
+class UserInterface:
     instance = None
     window = None
+    current_data_object = None
 
     def __new__(cls, *args, **kwargs):
         if not cls.instance:
             cls.instance = super().__new__(cls)
         return cls.instance
 
-    def __init__(self):
+
+    def createWindow(self):
         self.window = Window()
 
 
