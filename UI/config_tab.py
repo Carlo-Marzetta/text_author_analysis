@@ -30,7 +30,7 @@ def addConfigSelector(parent):
         state="readonly",
         width=40,
     )
-    config_file.bind("<<ComboboxSelected>>", lambda event: DataManager.loadConfig(config_name=config_file.get()))
+    config_file.bind("<<ComboboxSelected>>", lambda event: DataManager().loadConfig(config_name=config_file.get()))
     config_file.grid(row=0, column=0, padx=5, pady=5)
 
     return config;
