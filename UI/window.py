@@ -6,7 +6,7 @@ from tkinter import filedialog
 from Input import *
 from Input.console import Console
 from Input.file_reader import FileReader
-from Input.file_reader import UserInputs
+from Input.user_inputs import UserInputs  
 from UI.input_tab import *
 from UI.config_tab import *
 
