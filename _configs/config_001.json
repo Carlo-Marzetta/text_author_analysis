@@ -1,1 +1,29 @@
-{}
+{
+    "title": "config_001",
+    "description": "This is a description",
+    "inputs": "test.txt, test1.txt",
+    "replacements": [
+        [
+            "foo",
+            "bar"
+        ],
+        [
+            "world",
+            "World"
+        ]
+    ],
+    "separators": [
+        "this"
+    ],
+    "dismantled": [
+        [
+            "Hello World\nHello ",
+            " World\nHello that World\nHello World two\nbadumm tss"
+        ],
+        [
+            "Hello World\nHello ",
+            " World\nHello that World\nHello World two\nbadumm tss"
+        ]
+    ],
+    "evaluated": []
+}

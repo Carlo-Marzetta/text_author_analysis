@@ -3,7 +3,6 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 from tkinter import filedialog
-from Input import *
 from Input.console import Console
 from Input.file_reader import FileReader
 from Input.user_inputs import UserInputs  
@@ -55,7 +54,11 @@ class Window:
     def initConfigHeader(self, parent):
         frame = tk.Frame(parent, bg="#BABABA")
         config = addConfigSelector(frame)
-        ttk.Button(config, text="Save").grid(row=0, column=1, padx=5, pady=5)
+        ttk.Button(
+            config,
+            text="Save",
+            command=saveCurrentConfigAndRefresh,
+        ).grid(row=0, column=1, padx=5, pady=5)
         config.pack(side="top", fill="x")
         frame.pack(side="top", fill="x")
 
@@ -65,21 +68,23 @@ class Window:
         frame, content = self.instance.getBaseLayout(parent)
         tk.Label(content, text="Text Author Analysis Tool", font=("Helvetica", 16)).grid(row=0, column=1, pady=10)
         tk.Label(content, text="Load an existing config").grid(row=1, column=1, pady=10)
-        ttk.Combobox(
-            content,
-            values=FileReader.getConfigFileNames(add_empty_option=True),
-            state="readonly",
-            width=40,
+        addConfigSelector(
+            parent=content,
+            add_empty_option=True,
+            styling={ "row": 2, "column": 1, "pady": 10 }
         ).grid(row=2, column=1, pady=10)
 
         addConfigTab(content)
 
-        tk.Button(
+        def nextInputTab():
+            saveCurrentConfigAndRefresh()
+            parent.select(1)
+
+        next = tk.Button(
             content, 
             text="Next", 
-            command=lambda: parent.select(1)
-        ).grid(row=3, column=3, pady=10)
-
+            command=nextInputTab
+        ).grid(row=10, column=3, pady=10)
 
         return frame
 
@@ -88,22 +93,24 @@ class Window:
         frame, content = self.instance.getBaseLayout(parent)
         self.initConfigHeader(content).grid(row=0, column=1, pady=10)
 
-        tk.Label(content, text="Select File:").grid(row=1, column=1, pady=10)
+        tk.Label(content, text="Select Files:").grid(row=1, column=1, pady=10)
         tk.Entry(content, textvariable=UserInputs().originFile, width=50).grid(row=2, column=1)
         tk.Button(
             content, 
             text="Browse", 
-            command=FileReader().browseFile
+            command=UserInputs().browseOriginFile
         ).grid(row=2, column=2, padx=5)
         tk.Label(content, textvariable=UserInputs().originFile).grid(row=3, column=1, pady=10)
 
-        addReplacementField(content)
+        schedule_preview_refresh = addPreviews(content)
+        addReplacementField(content, on_change=schedule_preview_refresh)
+        addSeparatorField(content, on_change=schedule_preview_refresh)
 
         tk.Button(
             content, 
             text="Next", 
             command=lambda: parent.select(2)
-        ).grid(row=4, column=3, pady=10)
+        ).grid(row=7, column=2, sticky="e", pady=(12, 0))
 
         return frame
 

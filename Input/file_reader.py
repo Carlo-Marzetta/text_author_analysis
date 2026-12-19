@@ -2,12 +2,11 @@ import os
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog
-from Input.user_inputs import UserInputs
 
 class FileReader:
 
     origin = None
-    instance = None
+    empty_config_name="New Config"
 
     def __init__(self):
         pass
@@ -15,17 +14,19 @@ class FileReader:
     def getFileReaderWidget():
         pass
 
-    def browseFile(self):
-        path = filedialog.askopenfilename(
+    def browseFile():
+        path = filedialog.askopenfilenames(
             title="Select a file",
             filetypes=[
-                ("All files", "*.*"),
+                ("All files", "*.*")
             ],
         )
         if path:
-            UserInputs().originFile.set(path)
+            return path
 
-    def getConfigDirectory():
+        return ""
+
+    def getConfigDirectory() -> str:
         current_directory = os.path.dirname(os.path.abspath(__file__))
         config_directory = os.path.join(current_directory, "..", "_configs")
         os.makedirs(config_directory, exist_ok=True)
@@ -36,8 +37,9 @@ class FileReader:
             path.name for path in Path(FileReader.getConfigDirectory()).resolve().iterdir() 
                 if path.is_file()
         )
+
         if add_empty_option:
-            config_files.insert(0, "New Config")
+            config_files.insert(0, FileReader.empty_config_name)
 
         return config_files
 
@@ -52,9 +54,18 @@ class FileReader:
             )[-1][7:-5]
         ) + 1
 
-        return f"config_{fileNum}.json"
+        return f"config_{fileNum}"
 
     def setConfigFileName(old_name, new_name):
         old_path = os.path.join(FileReader.getConfigDirectory(), old_name)
         new_path = os.path.join(FileReader.getConfigDirectory(), new_name)
         os.rename(old_path, new_path)
+
+    def saveConfigFile(config_name, content):
+        path = Path(FileReader.getConfigDirectory()) / (config_name + ".json")
+
+        with open(file=path, mode="w", encoding="utf-8") as f:
+            f.write(content)
+            return True
+
+        return False
